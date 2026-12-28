@@ -1,5 +1,47 @@
 # tla-ts
 
+## 0.0.34
+
+### Patch Changes
+
+- 03ac4ec: Reports the same error as TLC when a spec compares `Any` with another value. A trace whose violating state holds `Any` now also prints what the steps before it print, as TLC does.
+- b89b39f: A `TLA.assume` at the top level of a file can contain `*/` or `@`. `*/` stopped both commands, and `@` crashed `tla tlapm`.
+- 94f9d72: Loads a package that tests for `Blob.prototype.stream`, as `fetch-blob` does. A call of `stream` stops the check with an error.
+- 799a016: Throws Node's `DataCloneError` where `structuredClone` gets a `Headers`. The check used to copy it as `{}`.
+- b191f80: Limits the argument lists of an exported class's constructor, as for a function. A class whose constructor has too many now gets a line that says why tla-ts skips it. Before, such a check could run out of memory.
+- fbceb74: Adds laws, invariants and contracts that you write in ordinary TypeScript with `TLA` from `tla`, such as `TLA.forall`, `TLA.invariant` and `TLA.contract`. `tla` checks them and `tla tlapm` proves them, over classes, callbacks, thrown errors and npm packages. The `TLA` functions replace the JSDoc tags: write `TLA.fair(action)` instead of `@fair`, and each old tag now fails with the call to use.
+- 73730f2: Ends a check of a throttle or a rate limiter beside a counter that nothing reads, such as a number of calls. The proof about such a counter now skips a state whose times another of its states already allows.
+- c36fa28: Shows the arguments of a call that tla-ts takes from the program's own code in every file that names a step: `-dump dot,actionlabels`, `-dumpTrace` and `-simulate file=`. These files showed the number of the call.
+- 803173f: Lists the same positions as TLC when an expression inside a set of sets fails as the state is fingerprinted. The list could repeat positions and add the operands of the failing expression.
+- 5904df7: `TLA.modifies` sees more writes. `tla` missed a write to a static field of a class without a constructor. `tla tlapm` missed `Object.freeze` and a change of a property's attributes.
+- a785ba9: Names the handlers of a React component that tla-ts never calls, such as `onFocus` or `onKeyDown`. It fires only clicks, submits and changes, so a component whose `onFocus` handler throws passed without a line about that handler.
+- 50948ad: Runs `validateHeaderName`, `validateHeaderValue`, `isValidHeaderName` and `isValidHeaderValue` of `node:http`, and reads its `STATUS_CODES` and `METHODS`. The check used to stop at each of them.
+- 11d3ee3: Refuses a law or a contract whose `TLA.assume` and `TLA.assumes` facts can never all be true. `tla` exits with 75 when none of its calls meets them, and `tla tlapm` exits with 255 when it can show that no input does. A loop invariant that is false as its loop starts now always fails the proof, and a file that holds only `TLA.forall` laws can call `TLA.assume(fact)` inside them.
+- 55aa9dc: Says when tla-ts calls a function with only some of the values that its parameter's type allows, such as a `Box<S["Type"]>` that the file builds only with `boxNumber()`. The note reads `tla-ts calls decode only with …`, and the closing line no longer counts the function as checked. Before, such a check passed without a warning.
+- 3c0c04f: Fixes a proof that removed an array element which JavaScript can't delete, for example with `list.length = 0`. Array methods in proofs now also write in the standard's order, so an array that a failed `splice`, `shift` or `unshift` leaves behind is the one that Node leaves.
+- c861270: Stops `check` with an error when an exported class passes 1,000 states. It returned `success` before, although it had left out the later states.
+- 4098d54: Loads a CommonJS package that esbuild or TypeScript built with `import *` of node:fs, node:http or another module of Node that tla-ts only stands in for. These builds list the names of the module, where the check stopped.
+- 78f4865: Shows the arguments of a call that tla-ts takes from the program's own code, such as `arguments |-> <<>>` for `next()`. A fault and a step of a trace showed the number of the call instead, such as `<<1>>`.
+- 7c85654: Tells a literal type such as `0.5`, `4294967296` or `5n` from every other number or bigint. A function with the return type `0.5` that returns 0.7 is now reported, and the type predicate `value is 0.5` no longer accepts every number.
+- ec31f16: Checking a TypeScript file whose export takes `any` starts faster in a large package. tla-ts reads only the files that call that export, not every file that calls another export of the same module.
+- f43d9e3: Checks async functions faster. A function that awaits, also inside `try` and `catch`, now stops and goes on in native code.
+- 09369ce: Checks async functions and generators faster where a loop awaits or yields. The whole loop now runs as native code.
+- 19724f5: Checks code that compares and adds `Date.now()` times faster. A cache with expiry times takes 5.5 s instead of 7.5 s.
+- 35d8a65: Checks async functions faster where an expression goes on after an `await`, as in `total += await read()`, and where a `finally` block awaits.
+- f93db23: Compiles a model whose types declare `AbortSignal` without `AbortSignal.any`, as `@types/react-dom` does in a program without the DOM library. An exported function with such a parameter used to stop the compile with a TypeError.
+- c624165: Leaves `@constraint`, `@actionConstraint` and `@view` functions out of the invariants that `tla tlapm` proves about a TypeScript file, so one file can bound its model check and still be proved for every value.
+- 54501c8: `TLA.forall` and `TLA.exists` no longer ignore the set you pass. Both commands ignored it for a function without parameters, and `tla tlapm` ignored it for a function with typed parameters.
+- 5f3b771: Refuse to prove a program whose check has a return type that may be a boolean but need not be, instead of leaving the check out.
+- a8685e7: `tla tlapm` no longer proves a false law whose inner `TLA.forall` or `TLA.exists` calls `TLA.assume`, and both commands read `TLA.assume(() => fact)` in a contract.
+- 0bc8eb4: Read a class that a Node module shares with the global object as the same object, as Node does. `require("node:buffer").Blob === Blob` was false before, and so were `File`, `atob`, `btoa`, `util.TextDecoder` and `crypto.webcrypto`. `node:url` and other modules also keep Node's own class after a program replaces the global.
+- 36ad2d3: Tells an `AbortSignal` by its class as Node does, through `instanceof`, `Object.getPrototypeOf(signal).constructor.name` and `Symbol.toStringTag`. node-fetch 2 and 3 test the `signal` option this way, and the check used to stop there.
+- 4b5fcf1: Prints a line that names the members of an exported class or object that the check doesn't call, such as getters, static methods and inherited methods. Before, a run could pass without a word about them.
+- 1e62f18: Runs `URL` on Node 26.8 and later, with `fileURLToPath`, `pathToFileURL`, `urlToHttpOptions`, `domainToASCII` and `domainToUnicode` of `node:url`. The check used to stop at the first use of one of them. A host with characters outside ASCII still stops, by name.
+- 53a4b5d: Runs `url.parse`, `url.format`, `url.resolve`, `url.resolveObject` and `url.Url` of `node:url` on Node 26.8 and later. The check used to stop at the first use of one of them.
+- c458ccd: Runs `URLSearchParams`, both the global and the one from `node:url`. The check used to stop at its first use.
+- 9254346: No longer reports a run where one read of `performance.now()` equals a time between two nanoseconds, such as `5.001953125`, which Node can't return in the first 24.8 days of a process.
+- 30be0c8: Proves programs that use all of `eventemitter3`, `superjson`, `qs`, `immer`, `cron-parser` and `semver` with `tla tlapm`. A proof can now run `URL`, a symbol's `description`, writes to an error's `stack` and the text of a TypeScript function. It also proves programs in which a package replaces an object that it made as it loaded. An error with a `code` from Node has a prototype of its own, as in Node.
+
 ## 0.0.33
 
 ### Patch Changes
